@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paw Patrol Quiz</title>
+  <style>
+    :root {
+      --blue: #1f6fe5;
+      --blue-dark: #1254b7;
+      --red: #ff5e63;
+      --green: #57c785;
+      --yellow: #ffd54f;
+      --orange: #ffad42;
+      --pink: #ff9ed1;
+      --bg: #eef6ff;
+      --card: #ffffff;
+      --text: #1f2d3d;
+      --muted: #aab8c7;
+      --soft: #eef2f7;
+      --shadow: 0 14px 35px rgba(31, 79, 145, 0.14);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,.95) 0 10%, transparent 11%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,.8) 0 8%, transparent 9%),
+        linear-gradient(180deg, #d9edff 0%, #eef6ff 45%, #f7fbff 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .phone {
+      width: min(420px, 100%);
+      min-height: 820px;
+      background: linear-gradient(180deg, #fafdff 0%, #f2f8ff 100%);
+      border-radius: 38px;
+      box-shadow: 0 24px 60px rgba(31, 79, 145, 0.2);
+      border: 10px solid #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 22px 14px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 6px 16px rgba(31, 79, 145, 0.08);
+      font-size: 22px;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 22px 12px;
+    }
+
+    .badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), #6db6ff);
+      color: white;
+      box-shadow: 0 8px 20px rgba(31, 111, 229, 0.28);
+      font-size: 22px;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: #5b6f84;
+    }
+
+    .panel {
+      margin: 8px 12px 12px;
+      background: var(--card);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      padding: 18px 18px 22px;
+      min-height: 690px;
+      position: relative;
+      border: 1px solid rgba(31, 111, 229, 0.08);
+    }
+
+    .panel::before {
+      content: "🐾";
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      font-size: 20px;
+      opacity: 0.12;
+    }
+
+    .utility-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #edf2f8;
+      margin-bottom: 18px;
+      color: #43566a;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 26px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e6edf5;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .progress-segment {
+      flex: 1;
+      background: #d4dde9;
+      border-radius: 999px;
+      transition: 0.25s ease;
+    }
+
+    .progress-segment.active {
+      background: linear-gradient(90deg, var(--blue), #3b8cff);
+    }
+
+    .counter {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .score-pill-wrap {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      min-width: 82px;
+      justify-content: center;
+    }
+
+    .score-pill.wrong {
+      background: #ffe3e3;
+      color: #cb4747;
+    }
+
+    .score-pill.right {
+      background: #dff6e6;
+      color: #258f52;
+    }
+
+    .question-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-right: 12px;
+      min-width: 40px;
+    }
+
+    .question-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .question-text {
+      font-size: 2rem;
+      line-height: 1.18;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .answers {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .answer {
+      width: 100%;
+      border: 0;
+      text-align: left;
+      background: #eef2f7;
+      border-radius: 22px;
+      padding: 22px 22px;
+      font-size: 1.55rem;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #27374a;
+      box-shadow: inset 0 0 0 2px transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      cursor: pointer;
+    }
+
+    .answer:hover { transform: translateY(-1px); }
+    .answer:disabled { cursor: default; }
+
+    .letter {
+      font-size: 1.4rem;
+      width: 32px;
+      color: #516579;
+      flex: 0 0 32px;
+    }
+
+    .answer.selected { box-shadow: inset 0 0 0 3px var(--blue); background: #e5f0ff; }
+    .answer.correct { background: #dff6e6; box-shadow: inset 0 0 0 3px var(--green); }
+    .answer.incorrect { background: #ffe3e3; box-shadow: inset 0 0 0 3px var(--red); }
+
+    .hint-toggle {
+      margin-top: 28px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #213548;
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .hint {
+      margin-top: 14px;
+      background: #fff9d8;
+      border: 2px dashed #ffd54f;
+      color: #755b00;
+      padding: 14px 16px;
+      border-radius: 18px;
+      display: none;
+      font-size: 1.02rem;
+      line-height: 1.45;
+    }
+
+    .hint.show { display: block; }
+
+    .next-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 34px;
+    }
+
+    .next-btn, .restart-btn, .start-btn {
+      border: 0;
+      color: white;
+      font-weight: 800;
+      font-size: 1.55rem;
+      padding: 20px 34px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #2378f2, var(--blue-dark));
+      box-shadow: 0 12px 22px rgba(31, 111, 229, 0.28);
+      cursor: pointer;
+      min-width: 185px;
+    }
+
+    .next-btn:disabled {
+      filter: grayscale(.2);
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .start-screen, .result-screen {
+      text-align: center;
+      padding-top: 24px;
+    }
+
+    .hero {
+      margin: 12px auto 16px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #fff7bf 0 18%, transparent 19%),
+        radial-gradient(circle at 70% 30%, #ffd0eb 0 18%, transparent 19%),
+        radial-gradient(circle at 50% 70%, #d7ebff 0 22%, transparent 23%),
+        linear-gradient(135deg, #ffe28a, #ff9c6e 45%, #7bb6ff 100%);
+      display: grid;
+      place-items: center;
+      font-size: 4rem;
+      box-shadow: 0 18px 40px rgba(31, 79, 145, 0.16);
+      border: 8px solid rgba(255,255,255,.7);
+    }
+
+    .chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 18px 0 28px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #27496b;
+      background: #edf5ff;
+    }
+
+    .title {
+      font-size: 2.1rem;
+      line-height: 1.08;
+      font-weight: 900;
+      margin: 16px 0 10px;
+      color: #1d3557;
+    }
+
+    .subtitle {
+      color: #58708a;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      max-width: 280px;
+      margin: 0 auto 30px;
+    }
+
+    .stars {
+      font-size: 2rem;
+      letter-spacing: 4px;
+      margin: 14px 0;
+    }
+
+    .result-box {
+      background: linear-gradient(180deg, #fff7dd, #fffdf3);
+      border-radius: 24px;
+      padding: 18px;
+      margin: 22px 0 28px;
+      box-shadow: inset 0 0 0 2px rgba(255, 213, 79, 0.35);
+    }
+
+    .footer-paws {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      text-align: center;
+      font-size: 1.2rem;
+      opacity: .15;
+      letter-spacing: 8px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 430px) {
+      body { padding: 0; }
+      .phone {
+        width: 100vw;
+        min-height: 100vh;
+        border-radius: 0;
+        border-width: 0;
+      }
+      .panel {
+        min-height: calc(100vh - 130px);
+        border-radius: 30px 30px 0 0;
+        margin: 10px 0 0;
+      }
+      .question-text { font-size: 1.8rem; }
+      .answer { font-size: 1.35rem; padding: 20px 18px; }
+      .next-btn, .restart-btn, .start-btn { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="topbar">
+      <div class="icon-btn">☰</div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div class="icon-btn">✎</div>
+        <div class="icon-btn">⤴</div>
+        <div class="icon-btn">⋮</div>
+      </div>
+    </div>
+
+    <div class="brand">
+      <div class="badge">🐶</div>
+      <div class="brand-text">
+        <h1>Paw Patrol Quiz</h1>
+        <p>Barnevennlig redningsoppdrag</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="startScreen" class="screen start-screen active">
+        <div class="hero">🐾</div>
+        <div class="chip-row">
+          <div class="chip">10 spørsmål</div>
+          <div class="chip">Barnslig design</div>
+          <div class="chip">Paw Patrol-inspirert</div>
+        </div>
+        <h2 class="title">Klar for et<br>valpeoppdrag?</h2>
+        <p class="subtitle">Svar på 10 morsomme spørsmål om Paw Patrol. Ingen jobb er for stor, og ingen valp er for liten!</p>
+        <button class="start-btn" id="startBtn">Start quiz</button>
+      </div>
+
+      <div id="quizScreen" class="screen">
+        <div class="utility-row">
+          <div class="icon-btn" style="width:38px;height:38px;font-size:20px;">‹</div>
+          <div class="icon-btn" style="width:38px;height:38px;font-size:18px;">⤴</div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track" id="progressTrack"></div>
+          <div class="counter" id="counter">1/10</div>
+          <div class="score-pill-wrap">
+            <div class="score-pill wrong">✕ <span id="wrongCount">0</span></div>
+            <div class="score-pill right">✓ <span id="rightCount">0</span></div>
+          </div>
+        </div>
+
+        <div class="question-row">
+          <div class="question-number" id="questionNumber">1.</div>
+          <h2 class="question-text" id="questionText"></h2>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <button class="hint-toggle" id="hintToggle">Vis hint <span id="hintArrow">⌄</span></button>
+        <div class="hint" id="hintBox"></div>
+
+        <div class="next-wrap">
+          <button class="next-btn" id="nextBtn" disabled>Neste</button>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="screen result-screen">
+        <div class="hero">🏆</div>
+        <h2 class="title">Oppdrag fullført!</h2>
+        <div class="stars" id="stars">⭐ ⭐ ⭐ ⭐ ⭐</div>
+        <div class="result-box">
+          <h3 id="resultHeadline" style="margin:0 0 10px; font-size:1.6rem;"></h3>
+          <p id="resultSummary" style="margin:0; color:#5b6f84; line-height:1.5;"></p>
+        </div>
+        <p style="font-size:1.2rem; font-weight:800; margin:0 0 26px;">Du fikk <span id="finalScore">0</span> av 10 riktige.</p>
+        <button class="restart-btn" id="restartBtn">Spill igjen</button>
+      </div>
+
+      <div class="footer-paws">🐾 🐾 🐾</div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: 'Hva heter gutten som leder Paw Patrol?',
+        answers: ['Alex', 'Ryder', 'Jake', 'Carlos'],
+        correct: 1,
+        hint: 'Han er mennesket som alltid kaller inn valpene til oppdrag.'
+      },
+      {
+        question: 'Hvilken valp er politihund?',
+        answers: ['Marshall', 'Chase', 'Rocky', 'Zuma'],
+        correct: 1,
+        hint: 'Han bruker blå uniform og passer på regler og orden.'
+      },
+      {
+        question: 'Hvilken valp kjører brannbil?',
+        answers: ['Skye', 'Rubble', 'Marshall', 'Everest'],
+        correct: 2,
+        hint: 'Denne valpen er litt klønete, men veldig modig.'
+      },
+      {
+        question: 'Hvilken valp elsker å fly?',
+        answers: ['Skye', 'Zuma', 'Tracker', 'Rocky'],
+        correct: 0,
+        hint: 'Den rosa valpen sier ofte at den er klar til å lette.'
+      },
+      {
+        question: 'Hvilken valp liker å fikse og resirkulere ting?',
+        answers: ['Rubble', 'Rocky', 'Chase', 'Everest'],
+        correct: 1,
+        hint: 'Grønn farge passer perfekt til denne miljøsmarte valpen.'
+      },
+      {
+        question: 'Hvilken valp elsker vann og kjører båt?',
+        answers: ['Zuma', 'Skye', 'Marshall', 'Tracker'],
+        correct: 0,
+        hint: 'Denne valpen passer ekstra godt på i sjøen.'
+      },
+      {
+        question: 'Hvilken valp kjører bulldoser?',
+        answers: ['Chase', 'Rubble', 'Rocky', 'Zuma'],
+        correct: 1,
+        hint: 'Gul hjelm og masse bygging!'
+      },
+      {
+        question: 'Hvilken valp bor i snøen og hjelper i fjellet?',
+        answers: ['Everest', 'Skye', 'Liberty', 'Marshall'],
+        correct: 0,
+        hint: 'Denne valpen elsker is, snø og redningsoppdrag i kulda.'
+      },
+      {
+        question: 'Hva heter byen Paw Patrol bor i?',
+        answers: ['Adventure Bay', 'Pup City', 'Rescue Bay', 'Dog Town'],
+        correct: 0,
+        hint: 'Byen har ordet “Adventure” i navnet.'
+      },
+      {
+        question: 'Hva er Paw Patrol sitt kjente slagord?',
+        answers: [
+          'Klar, ferdig, gå!',
+          'Ingen jobb er for stor, ingen valp er for liten!',
+          'Vi flyr i vei!',
+          'Alltid klar for lek!'
+        ],
+        correct: 1,
+        hint: 'Det handler om at alle kan hjelpe, uansett størrelse.'
+      }
+    ];
+
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const answersEl = document.getElementById('answers');
+    const nextBtn = document.getElementById('nextBtn');
+    const rightCountEl = document.getElementById('rightCount');
+    const wrongCountEl = document.getElementById('wrongCount');
+    const counterEl = document.getElementById('counter');
+    const progressTrack = document.getElementById('progressTrack');
+    const finalScoreEl = document.getElementById('finalScore');
+    const resultHeadline = document.getElementById('resultHeadline');
+    const resultSummary = document.getElementById('resultSummary');
+    const starsEl = document.getElementById('stars');
+    const hintToggle = document.getElementById('hintToggle');
+    const hintBox = document.getElementById('hintBox');
+    const hintArrow = document.getElementById('hintArrow');
+
+    let currentQuestion = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+    let answered = false;
+
+    function createProgress() {
+      progressTrack.innerHTML = '';
+      quizData.forEach((_, index) => {
+        const segment = document.createElement('div');
+        segment.className = 'progress-segment' + (index <= currentQuestion ? ' active' : '');
+        progressTrack.appendChild(segment);
+      });
+    }
+
+    function renderQuestion() {
+      const q = quizData[currentQuestion];
+      answered = false;
+      nextBtn.disabled = true;
+      hintBox.classList.remove('show');
+      hintArrow.textContent = '⌄';
+
+      questionNumber.textContent = `${currentQuestion + 1}.`;
+      questionText.textContent = q.question;
+      counterEl.textContent = `${currentQuestion + 1}/${quizData.length}`;
+      rightCountEl.textContent = correctAnswers;
+      wrongCountEl.textContent = wrongAnswers;
+      hintBox.textContent = q.hint;
+
+      createProgress();
+      answersEl.innerHTML = '';
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement('button');
+        button.className = 'answer';
+        button.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}.</span><span>${answer}</span>`;
+        button.addEventListener('click', () => selectAnswer(button, index, q.correct));
+        answersEl.appendChild(button);
+      });
+
+      nextBtn.textContent = currentQuestion === quizData.length - 1 ? 'Fullfør' : 'Neste';
+    }
+
+    function selectAnswer(button, selectedIndex, correctIndex) {
+      if (answered) return;
+      answered = true;
+
+      const buttons = [...document.querySelectorAll('.answer')];
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIndex) btn.classList.add('correct');
+      });
+
+      if (selectedIndex === correctIndex) {
+        correctAnswers++;
+        button.classList.add('selected');
+      } else {
+        wrongAnswers++;
+        button.classList.add('incorrect');
+      }
+
+      rightCountEl.textContent = correctAnswers;
+      wrongCountEl.textContent = wrongAnswers;
+      nextBtn.disabled = false;
+    }
+
+    function showResults() {
+      quizScreen.classList.remove('active');
+      resultScreen.classList.add('active');
+      finalScoreEl.textContent = correctAnswers;
+
+      let headline = '';
+      let summary = '';
+      let stars = '';
+
+      if (correctAnswers >= 8) {
+        headline = 'Super redningshelt!';
+        summary = 'Wow! Du kjenner Paw Patrol kjempegodt og er klar for nye oppdrag.';
+        stars = '⭐ ⭐ ⭐ ⭐ ⭐';
+      } else if (correctAnswers >= 5) {
+        headline = 'God hjelpevalp!';
+        summary = 'Bra jobbet! Du kan masse allerede og er nesten ekspert.';
+        stars = '⭐ ⭐ ⭐ ⭐';
+      } else {
+        headline = 'Prøv igjen!';
+        summary = 'Du er godt i gang. Ta et nytt oppdrag og se om du slår rekorden din.';
+        stars = '⭐ ⭐ ⭐';
+      }
+
+      resultHeadline.textContent = headline;
+      resultSummary.textContent = summary;
+      starsEl.textContent = stars;
+    }
+
+    function startQuiz() {
+      startScreen.classList.remove('active');
+      resultScreen.classList.remove('active');
+      quizScreen.classList.add('active');
+      currentQuestion = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < quizData.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    hintToggle.addEventListener('click', () => {
+      hintBox.classList.toggle('show');
+      hintArrow.textContent = hintBox.classList.contains('show') ? '⌃' : '⌄';
+    });
+
+    startBtn.addEventListener('click', startQuiz);
+    restartBtn.addEventListener('click', startQuiz);
+    nextBtn.addEventListener('click', nextQuestion);
+  </script>
+</body>
+</html>
